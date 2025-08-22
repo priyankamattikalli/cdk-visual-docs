@@ -1,0 +1,25 @@
+# Architecture Diagram
+
+```mermaid
+graph TB
+    Client[Client/Browser] --> API[API Gateway<br/>ItemsApi]
+    
+    API --> |POST /items| Lambda[Lambda Function<br/>ItemsFunction<br/>Node.js 18.x]
+    API --> |GET /items| Lambda["Lambda Function"]
+    
+    Lambda --> |PutCommand<br/>GetCommand| DDB[(DynamoDB Table<br/>ItemsTable<br/>Partition Key: id)]
+    
+    CDK[CDK Stack<br/>CdkTsAppStack] -.-> |deploys| API
+    CDK -.-> |deploys| Lambda  
+    CDK -.-> |deploys| DDB
+    CDK -.-> |grants permissions| IAM[IAM Permissions<br/>ReadWriteData]
+    
+    IAM -.-> Lambda
+    
+    subgraph AWS Cloud
+        API
+        Lambda
+        DDB
+        IAM
+    end
+```
